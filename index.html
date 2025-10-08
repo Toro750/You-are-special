@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Fatima’s Garden of Stars</title>
+<style>
+  :root{
+    --bg:#0b1220;
+    --card:#111a2e;
+    --ink:#e9eefc;
+    --accent:#86b6ff;
+    --rose:#ff6b8a;
+    --gold:#ffd36e;
+    --mint:#8ef3c5;
+    --lav:#c6b6ff;
+    --soft:#1a2440;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color: transparent;}
+  html,body{margin:0;height:100%;background:radial-gradient(1200px 800px at 50% -10%,#1b2544, #0a1020 60%, #070b18 100%);color:var(--ink);font-family:ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;}
+  a{color:var(--accent);text-decoration:none}
+  .screen{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+  .card{width:100%;max-width:700px;background:linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.02));border:1px solid rgba(255,255,255,.08);box-shadow:0 10px 40px rgba(0,0,0,.45);border-radius:20px;padding:22px}
+  .title{font-size:clamp(22px,4.8vw,34px);line-height:1.2;margin:0 0 8px;font-weight:800}
+  .sub{opacity:.9;margin:0 0 16px}
+  .btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--accent),#5aa0ff 50%, var(--lav));border:none;color:#08122b;padding:12px 18px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;box-shadow:0 6px 22px rgba(90,160,255,.35);transition:.2s transform}
+  .btn:active{transform:scale(.98)}
+  .row{display:flex;flex-wrap:wrap;gap:12px}
+  .chip{background:rgba(255,255,255,.07);padding:10px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);cursor:pointer;font-weight:700}
+  .chip[aria-pressed="true"]{background:linear-gradient(135deg,var(--mint),var(--gold));color:#08122b;border-color:transparent}
+  .garden{position:relative;min-height:220px;border:1px dashed rgba(255,255,255,.14);border-radius:16px;margin-top:14px;overflow:hidden;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(255,255,255,.01))}
+  .flower{position:absolute;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 30% 30%, #fff, var(--rose) 45%, #c31846 80%);box-shadow:0 0 16px rgba(255,107,138,.45);animation:pop .5s ease}
+  .stem{position:absolute;width:2px;background:linear-gradient(#2dc19f,#0b6b57);transform-origin:top}
+  @keyframes pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
+  .note{margin-top:12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:12px}
+  .sectionTitle{font-weight:900;margin:8px 0 6px;font-size:clamp(18px,4.2vw,24px)}
+  .stars{position:relative;height:260px;border-radius:16px;overflow:hidden;background:linear-gradient(180deg,#0b1220,#0b1326 60%, #0f1b3a)}
+  .star{position:absolute;width:10px;height:10px;border-radius:50%;background:radial-gradient(circle,#fff,var(--gold) 60%, transparent 70%);box-shadow:0 0 18px var(--gold);cursor:pointer;animation:tw 2.2s ease-in-out infinite}
+  @keyframes tw{50%{transform:scale(1.25);filter:brightness(1.3)}}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#0d1630;border:1px solid rgba(255,255,255,.12);padding:10px 14px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s}
+  .toast.show{opacity:1;pointer-events:auto}
+  .envelopes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .env{aspect-ratio:1.2/1;position:relative;border-radius:12px;background:linear-gradient(135deg,#1a2547,#0f1a36);border:1px solid rgba(255,255,255,.1);cursor:pointer;overflow:hidden}
+  .env:before,.env:after{content:"";position:absolute;inset:0}
+  .env:before{background:conic-gradient(from 210deg,rgba(255,255,255,.18),transparent 36% 64%, rgba(255,255,255,.12));clip-path:polygon(0 0,100% 0,50% 58%)}
+  .env:after{background:linear-gradient(180deg,transparent,rgba(255,255,255,.06));mix-blend-mode:screen}
+  .env span{position:absolute;bottom:8px;left:10px;font-weight:800;font-size:12px;opacity:.85}
+  dialog{border:none;border-radius:16px;background:linear-gradient(180deg,#0c1532,#0b1222);color:var(--ink);max-width:520px;padding:0;box-shadow:0 18px 70px rgba(0,0,0,.55);width:calc(100% - 28px)}
+  .dlgHead{padding:16px 18px;border-bottom:1px solid rgba(255,255,255,.08);font-weight:900;display:flex;justify-content:space-between;align-items:center}
+  .dlgBody{padding:18px}
+  .x{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--ink);border-radius:10px;padding:6px 10px;font-weight:800}
+  .cert{display:none;margin-top:14px;padding:16px;border-radius:16px;border:2px solid var(--gold);background:linear-gradient(180deg,rgba(255,211,110,.08),rgba(255,211,110,.03))}
+  .cert h3{margin:0 0 6px}
+  .grid{display:grid;gap:14px}
+  .foot{opacity:.65;text-align:center;margin-top:12px;font-size:12px}
+  .pill{display:inline-flex;gap:8px;align-items:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);padding:8px 12px;border-radius:999px}
+  .voice{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,var(--mint),var(--lav));color:#08122b;border:none;padding:8px 12px;border-radius:999px;font-weight:900}
+  .divider{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent);margin:12px 0}
+  .hint{font-size:12px;opacity:.75}
+  /* accessibility */
+  @media (prefers-reduced-motion: reduce){
+    .star,.flower{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<section class="screen" id="intro">
+  <div class="card">
+    <h1 class="title">Hi, my princess Fatima 🌙</h1>
+    <p class="sub">I made you a small world where your heart can rest. Tap below and I’ll meet you there.</p>
+    <button class="btn" id="enterBtn">Enter the Garden of Stars ✨</button>
+    <p class="foot">Built with love by your hubby, Raj.</p>
+  </div>
+</section>
+
+<!-- APP -->
+<section class="screen" id="app" style="display:none">
+  <div class="card grid">
+    <!-- Mood Garden -->
+    <div>
+      <div class="sectionTitle">🌷 Mood Garden</div>
+      <div class="row" id="moods" role="tablist" aria-label="Choose mood">
+        <button class="chip" role="tab">Tired</button>
+        <button class="chip" role="tab">Happy</button>
+        <button class="chip" role="tab">Stressed</button>
+        <button class="chip" role="tab">Overthinking</button>
+        <button class="chip" role="tab">Sleepy</button>
+      </div>
+      <div class="garden" id="garden" aria-live="polite"></div>
+      <div class="note" id="moodNote">Tell me how you feel and I’ll grow you a flower with a tiny promise.</div>
+      <div class="row">
+        <button class="pill" id="whisper"><span>🗣️</span> Whisper this to me</button>
+        <span class="hint">Tap a mood → flowers bloom</span>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Constellation -->
+    <div>
+      <div class="sectionTitle">🌌 FatimaVerse Constellation</div>
+      <div class="stars" id="stars" aria-label="Constellation of reasons I love you"></div>
+      <div class="note" id="starNote">Tap the twinkling stars — each one is a reason I adore you.</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Pocket Letters -->
+    <div>
+      <div class="sectionTitle">💌 Pocket Letters</div>
+      <div class="envelopes" id="envGrid"></div>
+      <p class="hint">Open a few — when you’ve read enough, your certificate appears.</p>
+      <div class="cert" id="cert">
+        <h3>🏅 Certificate of Bravery</h3>
+        <p>Presented to <b>Fatima</b>, my strong girl, for showing courage, kindness, and endless heart — even on hard days.  
+        I’m proud of you, always. — Raj</p>
+        <button class="btn" id="speakCert">Read it to me</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Footer actions -->
+    <div class="row">
+      <button class="voice" id="goodnightBtn">🌙 Goodnight mode</button>
+      <button class="btn" id="resetBtn" style="background:linear-gradient(135deg,#ff9bb1,#ff6b8a);color:#180915">Start again</button>
+    </div>
+    <p class="foot">If today felt heavy: breathe. I’m here, and I choose you — every time.</p>
+  </div>
+</section>
+
+<!-- Dialog -->
+<dialog id="dlg">
+  <div class="dlgHead">
+    <span>💌 A note from Raj</span>
+    <button class="x" data-close>Close</button>
+  </div>
+  <div class="dlgBody" id="dlgBody"></div>
+</dialog>
+
+<div class="toast" id="toast">Saved to your heart ❤️</div>
+
+<script>
+(function(){
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => Array.from(document.querySelectorAll(sel));
+  const intro = $('#intro'), app = $('#app');
+  $('#enterBtn').addEventListener('click', ()=>{ intro.style.display='none'; app.style.display='flex'; toast('Welcome home, my love.'); });
+
+  // Mood → message map
+  const moodLines = {
+    "Tired": "You rest, I’ll guard the sky. Even stars take nights off — you can too.",
+    "Happy": "Bottle this sunshine. I’ll sip it when I miss you. Keep glowing, my girl.",
+    "Stressed": "One thing at a time. Your courage > the chaos. I’m right beside you.",
+    "Overthinking": "Give me the heavy thoughts; I’ll hold them until you feel light again.",
+    "Sleepy": "Close your eyes — I’ll count the constellations and kiss your forehead in-between."
+  };
+
+  // Grow flowers
+  const garden = $('#garden');
+  $$('#moods .chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      $$('#moods .chip').forEach(c=>c.setAttribute('aria-pressed','false'));
+      chip.setAttribute('aria-pressed','true');
+      $('#moodNote').textContent = moodLines[chip.textContent] || "I love you in every season you are.";
+      plantBouquet();
+      progress.seenMood = true; saveProgress(); maybeShowCert();
+    });
+  });
+
+  function plantBouquet(){
+    for(let i=0;i<6;i++){
+      const x = Math.random()*(garden.clientWidth-40)+8;
+      const y = Math.random()*(garden.clientHeight-40)+8;
+      const f = document.createElement('div');
+      f.className='flower'; f.style.left=x+'px'; f.style.top=y+'px';
+      const stem=document.createElement('div');
+      stem.className='stem';
+      stem.style.left=(x+16)+'px';
+      stem.style.top=(y-40)+'px';
+      stem.style.height='40px';
+      garden.appendChild(stem);
+      garden.appendChild(f);
+    }
+  }
+
+  // Speech
+  function speak(txt){
+    try{
+      const u = new SpeechSynthesisUtterance(txt);
+      u.rate=0.96; u.pitch=1; u.lang='en-US';
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  $('#whisper').addEventListener('click', ()=>{
+    speak("My Fatima, breathe. I am proud of you. You are safe with me. I love you.");
+    toast('Whisper sent 💞');
+  });
+
+  // Stars
+  const starTexts = [
+    "You care even when you’re exhausted.",
+    "Your smile changes my weather.",
+    "You fight quietly — and win.",
+    "You say I love you like poetry.",
+    "You are my soft place to land.",
+    "You’re the home I didn’t know I was missing.",
+    "Your patience is beautiful.",
+    "Every day with you feels chosen.",
+    "Even far away, you’re near.",
+    "You make me want to be better."
+  ];
+  const starsWrap = $('#stars');
+  function spawnStars(){
+    starsWrap.innerHTML='';
+    const w = starsWrap.clientWidth, h = starsWrap.clientHeight;
+    for(let i=0;i<18;i++){
+      const s = document.createElement('div'); s.className='star';
+      s.style.left = Math.random()*(w-16)+4+'px';
+      s.style.top  = Math.random()*(h-16)+4+'px';
+      s.style.animationDelay = (Math.random()*2)+'s';
+      s.addEventListener('click', ()=>{
+        $('#starNote').textContent = '⭐ '+ starTexts[i%starTexts.length];
+        progress.stars++;
+        saveProgress(); maybeShowCert();
+      });
+      starsWrap.appendChild(s);
+    }
+  }
+  window.addEventListener('resize', spawnStars);
+  spawnStars();
+
+  // Pocket letters
+  const letters = [
+    "If today feels heavy, let me carry a piece. I’m your team.",
+    "I’m not going anywhere. Choose me at your pace — I’m already here.",
+    "You’re brave on days you don’t feel brave. That counts double.",
+    "When you rest, the world gets softer. Please rest for me tonight.",
+    "Every exam, every chore, every storm — I’m rooting for you.",
+    "You don’t have to be strong alone. That’s what ‘us’ means.",
+    "Your laugh is my favorite sound. Save one for me.",
+    "Distance can’t shrink what’s real. We’re real.",
+    "I’m proud of you — not later, now.",
+    "My princess, your heart is safe with me."
+  ];
+  const envGrid = $('#envGrid');
+  function renderEnvs(){
+    envGrid.innerHTML='';
+    letters.forEach((t,ix)=>{
+      const e=document.createElement('div');
+      e.className='env'; e.setAttribute('role','button'); e.setAttribute('aria-label','Open letter '+(ix+1));
+      e.innerHTML='<span>Open</span>';
+      e.addEventListener('click', ()=> openLetter(t));
+      envGrid.appendChild(e);
+    });
+  }
+  renderEnvs();
+
+  const dlg = $('#dlg'), dlgBody = $('#dlgBody');
+  dlg.addEventListener('click', (e)=>{ if(e.target.hasAttribute('data-close')) dlg.close(); });
+  function openLetter(txt){
+    dlgBody.innerHTML = `
+      <p style="margin:0 0 10px;opacity:.85">From Raj to Fatima:</p>
+      <p style="font-size:16px;line-height:1.6">${txt}</p>
+      <p style="margin-top:12px;opacity:.75;font-size:12px">Tap outside or Close to return.</p>`;
+    dlg.showModal();
+    progress.letters++; saveProgress(); maybeShowCert();
+  }
+
+  // Certificate gating
+  const progress = JSON.parse(localStorage.getItem('fgs_progress')||'{"stars":0,"letters":0,"seenMood":false,"cert":false}');
+  function saveProgress(){ localStorage.setItem('fgs_progress', JSON.stringify(progress)); }
+  function maybeShowCert(){
+    if(!progress.cert && progress.stars>=6 && progress.letters>=3 && progress.seenMood){
+      progress.cert = true; saveProgress();
+      $('#cert').style.display='block';
+      toast('Unlocked: Certificate of Bravery 🏅');
+    } else if(progress.cert){
+      $('#cert').style.display='block';
+    }
+  }
+  maybeShowCert();
+
+  // Speak certificate
+  $('#speakCert').addEventListener('click', ()=>{
+    speak("Certificate of Bravery for Fatima. I am proud of you. You are strong, loved, and never alone. — Raj");
+  });
+
+  // Goodnight mode
+  $('#goodnightBtn').addEventListener('click', ()=>{
+    document.body.style.background = "radial-gradient(1200px 800px at 50% -10%,#0b1124,#070b18 60%, #04070f 100%)";
+    toast('Goodnight mode on 🌙');
+    speak("Goodnight, my princess. Close your eyes. I am here. I love you.");
+  });
+
+  // Reset
+  $('#resetBtn').addEventListener('click', ()=>{
+    localStorage.removeItem('fgs_progress');
+    location.reload();
+  });
+
+  // toast
+  const toastEl = $('#toast'); let to;
+  function toast(t){
+    toastEl.textContent=t; toastEl.classList.add('show');
+    clearTimeout(to); to=setTimeout(()=>toastEl.classList.remove('show'), 2000);
+  }
+
+  // Accessibility: open with keyboard
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='Escape' && dlg.open) dlg.close();
+  });
+
+})();
+</script>
+</body>
+</html>
